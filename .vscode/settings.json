@@ -1,0 +1,4 @@
+{
+    "makefile.makePath": "mingw32-make.exe",
+    "makefile.makefilePath": ".vscode\\build.mk"
+}
