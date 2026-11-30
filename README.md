@@ -181,6 +181,22 @@ cd build
 ninja
 ninja install
 ```
+On Windows with MSYS2 GCC and VS Code, press Ctrl+Shift+B and select the
+**STC: clean and build all** task to build the library, tests, and examples
+without Meson. The task deletes **all contents of `build`** before compiling
+and does not run the tests. Its outputs are in `build/vscode-gcc`.
+
+The **STC: build active file** task builds an open C/C++ example or test with
+debug symbols without cleaning the full build. Use **STC: debug active file**
+in Run and Debug to build it and start GDB. Individual `tests/*_test.c` files
+run with the test runner; selecting a library source under `src` or
+`tests/main.c` uses the full test suite as its executable. Debug output is in
+`build/vscode-debug`. The GDB path in `.vscode/launch.json` assumes the MSYS2
+UCRT64 installation at `C:\msys64`.
+
+Both build tasks display compiler output and save it to
+`build/vscode-gcc/compile.log`, overwriting the log on each run.
+
 STC is mixed *"headers-only"* / traditional library, i.e the templated container headers (and the *sort*/*lower_bound*
 algorithms) can simply be included - they have no library dependencies. By default, all templated functions are
 static (many inlined). This is often optimal for both performance and compiled binary size. However, for frequently

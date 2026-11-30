@@ -5,39 +5,43 @@
 #include <stc/common.h>
 
 #define DYN_CAST(T, s) \
-    (&T##_api == (s)->api ? (T*)(s) : (T*)0)
+    (&T##_api == (s)->api ? (T *)(s) : (T *)0)
 
 // Shape definition
 // ============================================================
 
-typedef struct {
+typedef struct
+{
     float x, y;
 } Point;
 
 typedef struct Shape Shape;
 
-struct ShapeAPI {
-    void (*drop)(Shape*);
-    void (*draw)(const Shape*);
+struct ShapeAPI
+{
+    void (*drop)(Shape *);
+    void (*draw)(const Shape *);
 };
 
-struct Shape {
-    struct ShapeAPI* api;
+struct Shape
+{
+    struct ShapeAPI *api;
     uint32_t color;
     uint16_t style;
     uint8_t thickness;
     uint8_t hardness;
 };
 
-void Shape_drop(Shape* shape)
+void Shape_drop(Shape *shape)
 {
     (void)shape;
     printf("shape destructed\n");
 }
 
-void Shape_delete(Shape* shape)
+void Shape_delete(Shape *shape)
 {
-    if (shape) {
+    if (shape)
+    {
         shape->api->drop(shape);
         free(shape);
     }
@@ -46,22 +50,23 @@ void Shape_delete(Shape* shape)
 // Triangle implementation
 // ============================================================
 
-typedef struct {
+typedef struct
+{
     Shape shape;
     Point p[3];
 } Triangle;
 
 extern struct ShapeAPI Triangle_api;
 
-
-Triangle Triangle_from(Point a, Point b, Point c) {
+Triangle Triangle_from(Point a, Point b, Point c)
+{
     Triangle t = {{&Triangle_api}, {a, b, c}};
     return t;
 }
 
-static void Triangle_draw(const Shape* shape)
+static void Triangle_draw(const Shape *shape)
 {
-    const Triangle* self = DYN_CAST(Triangle, shape);
+    const Triangle *self = DYN_CAST(Triangle, shape);
     printf("Triangle : (%g,%g), (%g,%g), (%g,%g)\n",
            (double)self->p[0].x, (double)self->p[0].y,
            (double)self->p[1].x, (double)self->p[1].y,
@@ -79,34 +84,35 @@ struct ShapeAPI Triangle_api = {
 #define T PointVec, Point
 #include <stc/stack.h>
 
-typedef struct {
+typedef struct
+{
     Shape shape;
     PointVec points;
 } Polygon;
 
 extern struct ShapeAPI Polygon_api;
 
-
-Polygon Polygon_init(void) {
+Polygon Polygon_init(void)
+{
     Polygon p = {{&Polygon_api}, {0}};
     return p;
 }
 
-void Polygon_addPoint(Polygon* self, Point p)
+void Polygon_addPoint(Polygon *self, Point p)
 {
     PointVec_push(&self->points, p);
 }
 
-static void Polygon_drop(Shape* shape)
+static void Polygon_drop(Shape *shape)
 {
-    Polygon* self = DYN_CAST(Polygon, shape);
+    Polygon *self = DYN_CAST(Polygon, shape);
     printf("poly destructed\n");
     PointVec_drop(&self->points);
 }
 
-static void Polygon_draw(const Shape* shape)
+static void Polygon_draw(const Shape *shape)
 {
-    const Polygon* self = DYN_CAST(Polygon, shape);
+    const Polygon *self = DYN_CAST(Polygon, shape);
     printf("Polygon  :");
     for (c_each(i, PointVec, self->points))
         printf(" (%g,%g)", (double)i.ref->x, (double)i.ref->y);
@@ -121,24 +127,23 @@ struct ShapeAPI Polygon_api = {
 // Test
 // ============================================================
 
-#define T Shapes, Shape*
+#define T Shapes, Shape *
 #define i_keydrop(x) Shape_delete(*x)
 #define i_no_clone
 #include <stc/stack.h>
 
-void testShape(const Shape* shape)
+void testShape(const Shape *shape)
 {
     shape->api->draw(shape);
 }
-
 
 int main(void)
 {
     Shapes shapes = {0};
 
-    Triangle* tri1 = c_new(Triangle, Triangle_from(c_literal(Point){5, 7}, c_literal(Point){12, 7}, c_literal(Point){12, 20}));
-    Polygon* pol1 = c_new(Polygon, Polygon_init());
-    Polygon* pol2 = c_new(Polygon, Polygon_init());
+    Triangle *tri1 = c_new(Triangle, Triangle_from(c_literal(Point){5, 7}, c_literal(Point){12, 7}, c_literal(Point){12, 20}));
+    Polygon *pol1 = c_new(Polygon, Polygon_init());
+    Polygon *pol2 = c_new(Polygon, Polygon_init());
 
     for (c_each_item(i, Point, {{50, 72}, {123, 73}, {127, 201}, {828, 333}}))
         Polygon_addPoint(pol1, *i.ref);

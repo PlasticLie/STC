@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <memory>
+#include <cstdint>
 #include <vector>
 
 // Shape definition
